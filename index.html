@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gearwork">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Gearwork</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+KR:wght@500;700&family=Space+Grotesk:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#101214; --panel:#181B1E; --line:#262B2F; --ink:#EDE6D6; --mute:#9EA4A8;
+  --gold:#D2A54E; --red:#E86A55; --seal:#B8323C;
+}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+/* Desktop: a plain white page with the app centered at exact iPhone size (390 x 844) */
+body{background:#FFFFFF;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.app{width:390px;height:844px;flex-shrink:0;overflow-x:hidden;overflow-y:auto;background:var(--bg);
+  display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+/* Phone: the app fills the screen */
+@media (max-width:500px){
+  body{background:var(--bg);display:block;min-height:0}
+  .app{width:100%;height:100vh;height:100dvh}
+}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.word{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:32px;line-height:1;color:var(--gold);margin:0}
+.eyebrow{margin:0 0 4px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.seg button{min-height:38px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--mute);font:500 12.5px 'Space Grotesk',sans-serif;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#2E3438;color:var(--ink)}
+.clock{position:relative;width:100%;aspect-ratio:1;margin:14px 0 22px}
+.clock svg{width:100%;height:100%;display:block;overflow:visible}
+.readout{display:flex;align-items:baseline;justify-content:center;gap:8px;font-family:'JetBrains Mono',monospace}
+.readout .hm{font-size:44px;font-weight:500;letter-spacing:-.02em}
+.readout .s{font-size:24px;color:var(--red)}
+.readout .ap{font-size:13px;color:var(--mute)}
+.date{text-align:center;margin:2px 0 18px;font-size:13px;color:var(--mute)}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px}
+.sechead h2{margin:0;font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.sechead button{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--gold);font:500 12px 'Space Grotesk',sans-serif;cursor:pointer}
+.eras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.era{position:relative;min-height:58px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.era .n{font-family:'Noto Serif KR',serif;font-weight:700;font-size:17px;line-height:1.1}
+.era .e{font-size:10.5px;color:var(--mute);line-height:1.15;text-align:center}
+.era[aria-pressed="true"]{border-color:var(--seal);background:#2A1A1C}
+.era[aria-pressed="true"] .e{color:#E9C9C6}
+.era .now{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.card{margin-top:12px;padding:16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.card .eye{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.card h3{margin:0;font-family:'Noto Serif KR',serif;font-weight:700;font-size:24px;line-height:1.2}
+.card h3 small{display:block;margin-top:2px;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:15px;color:var(--ink)}
+.card .dates{margin:8px 0 0;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--gold)}
+.card p.body{margin:12px 0 0;font-size:14.5px;line-height:1.55;color:#C9C4B8}
+.card ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.card li{position:relative;padding-left:16px;font-size:13.5px;line-height:1.45;color:var(--mute)}
+.card li::before{content:'';position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--seal)}
+.card li b{color:var(--ink);font-weight:500}
+.nav{display:flex;gap:8px;margin-top:14px}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#22272B;color:var(--ink);font:500 14px 'Space Grotesk',sans-serif;cursor:pointer}
+/* finishes */
+.flat .plate{fill:#1A1D20}.dim .plate{fill:url(#gPlate)}
+.gold{fill:url(#gGold)}
+.flat .brass{fill:#C99A42}.dim .brass{fill:url(#gBrass)}
+.flat .brassD{fill:#8D6A2C}.dim .brassD{fill:url(#gBrassD)}
+.flat .steel{fill:#A9B1B6}.dim .steel{fill:url(#gSteel)}
+.flat .verd{fill:#5C9A90}.dim .verd{fill:url(#gVerd)}
+.flat .copper{fill:#B9714F}.dim .copper{fill:url(#gCopper)}
+.flat .blue{fill:#3C6CA3}.dim .blue{fill:url(#gBlue)}
+.flat .ivory{fill:#ECE4D1}.dim .ivory{fill:url(#gIvory)}
+.flat .ruby{fill:#C42B3C}.dim .ruby{fill:url(#gRuby)}
+.flat .bezel{stroke:#B88A3A}.dim .bezel{stroke:url(#gBezel)}
+.part{stroke:#0B0D0F;stroke-width:1.3}.dim .part{stroke:rgba(0,0,0,.45);stroke-width:.8}
+.dim .sh{filter:url(#sh)}.dim .shc{filter:url(#shCase)}
+.hi{opacity:0}.dim .hi{opacity:.75}
+.bev{stroke-opacity:0}.dim .bev{stroke-opacity:.35}
+.spring{fill:none;stroke:#C9CED2;stroke-linecap:round}.dim .spring{stroke:#DDE2E5}
+.num{cursor:pointer}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div>
+      <p class="eyebrow">Korean history clock</p>
+      <h1 class="word">Gearwork</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Finish">
+      <button type="button" id="fFlat" aria-pressed="true">Flat</button>
+      <button type="button" id="fDim" aria-pressed="false">Dimensional</button>
+    </div>
+  </header>
+
+  <div class="clock flat" id="clock"></div>
+
+  <div class="readout"><span class="hm" id="hm">--:--</span><span class="s" id="ss">--</span><span class="ap" id="ap"></span></div>
+  <p class="date" id="date"></p>
+
+  <div class="sechead"><h2>Twelve hours, twelve eras</h2><button type="button" id="nowBtn">Back to now</button></div>
+  <div class="eras" id="eras" role="group" aria-label="Eras of Korean history"></div>
+  <section class="card" id="card" aria-live="polite"></section>
+</main>
+
+<script>
+(function(){
+var D=Math.PI/180;
+function f(n){return Math.round(n*100)/100}
+function pol(r,a){return [r*Math.cos(a),r*Math.sin(a)]}
+function P(p){return f(p[0])+' '+f(p[1])}
+function circAt(cx,cy,r,cw){var s=cw?1:0;return 'M'+f(cx+r)+' '+f(cy)+'A'+f(r)+' '+f(r)+' 0 1 '+s+' '+f(cx-r)+' '+f(cy)+'A'+f(r)+' '+f(r)+' 0 1 '+s+' '+f(cx+r)+' '+f(cy)+'Z'}
+function circ(r,cw){return circAt(0,0,r,cw)}
+function rectD(a,u1,u2,v1,v2){var c=Math.cos(a),s=Math.sin(a);var m=function(u,v){return [u*c-v*s,u*s+v*c]};return 'M'+[m(u1,v1),m(u2,v1),m(u2,v2),m(u1,v2)].map(P).join('L')+'Z'}
+function gearD(N,m,o){o=o||{};var r=N*m/2,ro=r+m*.95,ri=r-1.2*m,p=2*Math.PI/N,pts=[];
+  for(var k=0;k<N;k++){var a=k*p;
+    if(o.saw)pts.push(pol(ri,a),pol(ro,a+.68*p),pol(ri+(ro-ri)*.25,a+.76*p));
+    else pts.push(pol(ri,a-.5*p),pol(ri,a-.27*p),pol(ro,a-.12*p),pol(ro,a+.12*p),pol(ri,a+.27*p));}
+  var d='M'+pts.map(P).join('L')+'Z';
+  if(o.rim){d+=circ(o.rim,false);var n=o.spokes||0,w=o.sw||m;
+    for(var j=0;j<n;j++)d+=rectD(j*2*Math.PI/n+.3,o.hub*.7,o.rim+.6,-w/2,w/2);
+    if(o.hub)d+=circ(o.hub,true);}
+  if(o.hole)d+=circ(o.hole,false);return d}
+function spiral(r0,r1,turns,step){var s='',tot=turns*2*Math.PI,n=Math.ceil(tot/step);
+  for(var i=0;i<=n;i++){var a=i*step,r=r0+(r1-r0)*a/tot;s+=(i?'L':'M')+f(r*Math.cos(a))+' '+f(r*Math.sin(a))}return s}
+function meshPh(A,B){var phi=Math.atan2(B.y-A.y,B.x-A.x)/D;return -(A.N/B.N)*(A.ph-phi)+phi+180+180/B.N}
+function pad(n){return (n<10?'0':'')+n}
+
+// ---- geometry (all wheels mesh at their pitch circles)
+var C={x:380,y:380},d1=108,d2=81.6,dd=165;
+var gam=Math.acos((d1*d1+dd*dd-d2*d2)/(2*d1*dd));
+var A3={x:380,y:545},a2=Math.PI/2-gam;
+var A2={x:C.x+d1*Math.cos(a2),y:C.y+d1*Math.sin(a2)};
+var A4={x:A3.x+67.2*Math.cos(-25*D),y:A3.y+67.2*Math.sin(-25*D)};
+var Bal={x:548,y:462};
+var L={x:A4.x+.42*(Bal.x-A4.x),y:A4.y+.42*(Bal.y-A4.y)};
+var B={x:C.x+110.4*Math.cos(-125*D),y:C.y+110.4*Math.sin(-125*D)};
+var A5={x:C.x+72*Math.cos(-35*D),y:C.y+72*Math.sin(-35*D)};
+var ph={
+  p2:meshPh({x:C.x,y:C.y,N:64,ph:0},{x:A2.x,y:A2.y,N:8}),
+  p3:meshPh({x:A2.x,y:A2.y,N:60,ph:0},{x:A3.x,y:A3.y,N:8}),
+  p4:meshPh({x:A3.x,y:A3.y,N:48,ph:0},{x:A4.x,y:A4.y,N:8}),
+  barrel:meshPh({x:C.x,y:C.y,N:12,ph:0},{x:B.x,y:B.y,N:80}),
+  mw:meshPh({x:C.x,y:C.y,N:12,ph:0},{x:A5.x,y:A5.y,N:36}),
+  hw:meshPh({x:A5.x,y:A5.y,N:10,ph:0},{x:C.x,y:C.y,N:40})};
+var aE=Math.atan2(A4.y-L.y,A4.x-L.x),aB=Math.atan2(Bal.y-L.y,Bal.x-L.x);
+var lever=rectD(aE,-6,11,-1.8,1.8)+rectD(aE,8,11,-18,18)+rectD(aB,-6,58,-1.5,1.5)+rectD(aB,56,66,-5,-2.5)+rectD(aB,56,66,2.5,5)+circ(6,true);
+var pallets=rectD(aE,11,19,-18,-13)+rectD(aE,11,19,13,18);
+var bal=circ(46,true)+circ(40.5,false);for(var j=0;j<3;j++)bal+=rectD(j*2*Math.PI/3-Math.PI/2,5,41,-1.8,1.8);bal+=circ(7,true)+circ(2.5,false);
+var screws='';for(var s=0;s<10;s++){var sp=pol(46,s*2*Math.PI/10);screws+=circAt(sp[0],sp[1],2.6,true)}
+var ticks='';for(var i=0;i<60;i++){var lg=i%5===0;ticks+=rectD(i*6*D-Math.PI/2,lg?323:331,339,lg?-1.6:-.7,lg?1.6:.7)}
+var sub='';for(var q=0;q<60;q++){var l5=q%5===0;sub+=rectD(q*6*D-Math.PI/2,l5?66:72,78,l5?-.9:-.45,l5?.9:.45)}
+var jp=[A2,A3,A4,Bal,A5,L,B];
+var jewels=jp.map(function(p){return circAt(p.x,p.y,4,true)}).join('');
+var jewelHi=jp.map(function(p){return circAt(p.x-1.3,p.y-1.3,1.2,true)}).join('');
+var G={
+  barrel:gearD(80,2.4,{rim:86}),barrelFloor:circ(86.5,true),spiral:spiral(18,80,7,.12),
+  ratchet:gearD(24,2.6,{saw:true,hole:5}),click:'M28 -22L54 -40L58 -34L34 -16Z'+circAt(56,-37,5,true),
+  cp:gearD(12,2.4,{hole:3}),w1:gearD(64,3,{rim:80,spokes:5,sw:3.4,hub:14,hole:3.5}),
+  p2:gearD(8,3,{hole:3}),w2:gearD(60,2.4,{rim:62,spokes:4,sw:2.6,hub:11,hole:3}),
+  p3:gearD(8,2.4,{hole:2.5}),w3:gearD(48,2.4,{rim:48,spokes:5,sw:2.4,hub:9,hole:2.5}),
+  p4:gearD(8,2.4,{hole:2.5}),esc:gearD(15,4.4,{saw:true,rim:22,spokes:4,sw:2.4,hub:6,hole:2.2}),
+  hair:spiral(9,33,9,.1),cannon:gearD(12,3,{hole:4}),
+  mw:gearD(36,3,{rim:42,spokes:4,sw:2.8,hub:9,hole:3}),mp:gearD(10,2.88,{hole:3}),
+  hw:gearD(40,2.88,{rim:46,spokes:6,sw:2.6,hub:14,hole:6}),
+  ring:circAt(380,380,340,true)+circAt(380,380,272,false),
+  hourHand:'M-8 34L-5 -140L5 -140L8 34Z'+circAt(0,-158,22,true)+circAt(0,-158,13,false)+'M-8 -176L0 -215L8 -176Z'+circ(18,true)+circ(6,false),
+  minHand:'M-6 42L-4 -200L0 -262L4 -200L6 42Z'+circAt(0,-150,9,true)+circAt(0,-150,4.5,false)+circ(14,true),
+  secHand:'M-1.3 20L-.7 -74L.7 -74L1.3 20Z'+circAt(0,16,4.5,true)+circ(5,true)};
+
+
+// ---- twelve hours, twelve eras (1 o'clock = oldest, 12 o'clock = today)
+var ERAS=[
+ {n:'한',ko:'고조선',en:'Gojoseon',dates:'Founded c. 2333 BCE (legend) – 108 BCE',
+  body:'The first Korean kingdom. Its founding myth tells of Dangun, born of a god’s son and a bear who became a woman, who founded the kingdom in 2333 BCE. That date is still marked every year on 개천절, National Foundation Day.',
+  pts:['<b>Bronze and iron</b> culture spread across Manchuria and the northern peninsula.','<b>Fell in 108 BCE</b> to China’s Han dynasty.']},
+ {n:'두',ko:'삼국',en:'Three Kingdoms',dates:'57 BCE – 668 CE',
+  body:'Three rival kingdoms shared the peninsula: Goguryeo in the north, Baekje in the southwest and Silla in the southeast. Buddhism arrived in the 4th century and shaped art, writing and government.',
+  pts:['<b>Goguryeo</b> ruled a vast territory reaching into Manchuria.','<b>Baekje</b> passed Buddhism and crafts on to Japan.','<b>Silla</b> built Cheomseongdae, one of East Asia’s oldest surviving observatories.']},
+ {n:'세',ko:'통일신라 · 발해',en:'Unified Silla & Balhae',dates:'668 – 935',
+  body:'Silla, allied with Tang China, defeated Baekje (660) and Goguryeo (668), then drove the Tang out. To the north, Balhae rose from Goguryeo’s former lands (698–926).',
+  pts:['<b>Gyeongju</b>, the Silla capital, was one of the largest cities in Asia.','<b>Bulguksa and Seokguram</b> date from this golden age of Buddhist art.']},
+ {n:'네',ko:'고려',en:'Goryeo',dates:'918 – 1392',
+  body:'The dynasty that gave the world the name “Korea.” Goryeo is remembered for its jade-green celadon pottery and its printing.',
+  pts:['<b>Tripitaka Koreana</b>: Buddhist scriptures carved on more than 80,000 wooden blocks in the 13th century.','<b>Jikji</b> (1377): the oldest surviving book printed with movable metal type.','<b>Mongol invasions</b> in the 13th century made Goryeo a vassal state.']},
+ {n:'다섯',ko:'조선 초기',en:'Early Joseon',dates:'1392 – 1592',
+  body:'General Yi Seong-gye founded the Joseon dynasty and moved the capital to Hanyang, today’s Seoul. Confucian ideas shaped family, law and government.',
+  pts:['<b>King Sejong</b> created Hangul, the Korean alphabet, in 1443 and published it in 1446.','<b>1434</b>: Jang Yeong-sil built 자격루, a water clock that struck the hours on its own.']},
+ {n:'여섯',ko:'임진왜란',en:'Imjin War',dates:'1592 – 1598',
+  body:'Japan invaded Korea twice under Toyotomi Hideyoshi. The war devastated the country, but Korea, helped by Ming China, held on.',
+  pts:['<b>Admiral Yi Sun-sin</b> won battle after battle at sea, including the Battle of Myeongnyang.','<b>Turtle ships</b> (거북선), armored warships, became a national symbol.']},
+ {n:'일곱',ko:'조선 후기',en:'Late Joseon',dates:'1600s – 1800s',
+  body:'After the wars, Korea rebuilt. Scholars of 실학 (Silhak, “practical learning”) pushed for reforms in farming, trade and science.',
+  pts:['<b>King Jeongjo</b> built Hwaseong Fortress in Suwon (1796).','<b>Genre painting</b> by Kim Hong-do and Shin Yun-bok showed everyday life.','<b>The “Hermit Kingdom”</b> years: Joseon kept most foreign powers out.']},
+ {n:'여덟',ko:'대한제국',en:'Korean Empire',dates:'1897 – 1910',
+  body:'King Gojong declared the Korean Empire to assert independence as foreign powers pressed in. It modernized fast, with streetcars, telegraphs and Western-style schools.',
+  pts:['<b>1896</b>: Korea switched to the solar (Gregorian) calendar.','<b>1910</b>: Japan annexed Korea.']},
+ {n:'아홉',ko:'일제강점기',en:'Japanese Colonial Rule',dates:'1910 – 1945',
+  body:'Korea was ruled as a colony of Japan. In later years, Koreans were forced to take Japanese names and use Japanese in school.',
+  pts:['<b>March 1st Movement</b> (1919): nationwide, nonviolent protests for independence.','<b>Provisional Government</b> of Korea formed in Shanghai the same year.']},
+ {n:'열',ko:'광복 · 분단',en:'Liberation & Division',dates:'1945 – 1950',
+  body:'Japan’s surrender freed Korea on August 15, 1945, now celebrated as 광복절. The peninsula was divided at the 38th parallel between Soviet and US forces.',
+  pts:['<b>1948</b>: two separate governments formed, South and North.']},
+ {n:'열한',ko:'한국전쟁',en:'Korean War',dates:'1950 – 1953',
+  body:'North Korea invaded the South on June 25, 1950. UN forces led by the US backed the South, and China backed the North. Millions died and families were split.',
+  pts:['<b>Armistice</b> signed July 27, 1953. No peace treaty followed.','<b>The DMZ</b> still divides the peninsula.']},
+ {n:'열두',ko:'현대 한국',en:'Modern Korea',dates:'1953 – today',
+  body:'South Korea rebuilt from war into one of the world’s largest economies, a rise called the “Miracle on the Han River.” Democracy followed the June 1987 protests.',
+  pts:['<b>1988</b>: Seoul hosted the Summer Olympics.','<b>Hallyu</b>: K-pop, film and drama carried Korean culture worldwide.']}];
+
+function g(id,d,cls){return '<path id="'+id+'" d="'+d+'" class="'+cls+'"/>'}
+function arcBand(r0,r1,a0,a1){
+  function pt(r,a){return [380+r*Math.sin(a*D),380-r*Math.cos(a*D)]}
+  return 'M'+P(pt(r1,a0))+'A'+r1+' '+r1+' 0 0 1 '+P(pt(r1,a1))+'L'+P(pt(r0,a1))+'A'+r0+' '+r0+' 0 0 0 '+P(pt(r0,a0))+'Z'}
+
+var nums=ERAS.map(function(e,i){var hr=i+1,a=(hr%12)*30,x=f(380+297*Math.sin(a*D)),y=f(380-297*Math.cos(a*D));
+  return '<g class="num" data-i="'+i+'"><path id="band'+i+'" d="'+arcBand(277,322,a-13.5,a+13.5)+'" fill="transparent"/>'+
+    '<text id="numt'+i+'" x="'+x+'" y="'+y+'" font-size="'+(e.n.length>1?21:27)+'">'+e.n+'</text></g>'}).join('');
+
+var arabic='';for(var hn=1;hn<=12;hn++){var aa=hn*30;arabic+='<text x="'+f(380+254*Math.sin(aa*D))+'" y="'+f(380-254*Math.cos(aa*D))+'">'+hn+'</text>'}
+var svg=
+'<svg viewBox="0 0 760 760" role="img" aria-label="Clock with Korean hour numerals and moving gears, showing the current time">'+
+'<defs>'+
+'<radialGradient id="gPlate"><stop offset="0" stop-color="#2C3136"/><stop offset=".7" stop-color="#181B1E"/><stop offset="1" stop-color="#0A0B0D"/></radialGradient>'+
+'<radialGradient id="gBrass"><stop offset="0" stop-color="#6F521F"/><stop offset=".3" stop-color="#D9B263"/><stop offset=".55" stop-color="#A57A31"/><stop offset=".78" stop-color="#E8C67B"/><stop offset=".92" stop-color="#B4883A"/><stop offset="1" stop-color="#6B4E1C"/></radialGradient>'+
+'<radialGradient id="gBrassD"><stop offset="0" stop-color="#5A421A"/><stop offset=".6" stop-color="#8D6A2C"/><stop offset="1" stop-color="#3E2D10"/></radialGradient>'+
+'<radialGradient id="gSteel"><stop offset="0" stop-color="#5D656B"/><stop offset=".35" stop-color="#E3E7EA"/><stop offset=".6" stop-color="#8D969C"/><stop offset=".85" stop-color="#D5DADD"/><stop offset="1" stop-color="#5A6268"/></radialGradient>'+
+'<radialGradient id="gVerd"><stop offset="0" stop-color="#2F5A54"/><stop offset=".4" stop-color="#7FBDB1"/><stop offset=".7" stop-color="#4E8C82"/><stop offset=".9" stop-color="#8CC6BA"/><stop offset="1" stop-color="#2C524C"/></radialGradient>'+
+'<radialGradient id="gCopper"><stop offset="0" stop-color="#6A3420"/><stop offset=".4" stop-color="#E29A73"/><stop offset=".7" stop-color="#A85F3F"/><stop offset=".9" stop-color="#E8A884"/><stop offset="1" stop-color="#5E2D1B"/></radialGradient>'+
+'<radialGradient id="gIvory"><stop offset="0" stop-color="#FBF7EC"/><stop offset=".8" stop-color="#F3EDDE"/><stop offset=".9" stop-color="#E9E0CA"/><stop offset="1" stop-color="#C9BC98"/></radialGradient>'+
+'<radialGradient id="gRuby" fx="35%" fy="35%"><stop offset="0" stop-color="#FFB0A8"/><stop offset=".45" stop-color="#D2323F"/><stop offset="1" stop-color="#5E0A16"/></radialGradient>'+
+'<linearGradient id="gBlue"><stop offset="0" stop-color="#173560"/><stop offset=".5" stop-color="#6E9BD3"/><stop offset="1" stop-color="#1D3F6E"/></linearGradient>'+
+'<linearGradient id="gBezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D892"/><stop offset=".3" stop-color="#A37A33"/><stop offset=".55" stop-color="#E9C677"/><stop offset=".8" stop-color="#7A5A22"/><stop offset="1" stop-color="#C9A050"/></linearGradient>'+
+'<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2.5" dy="5" stdDeviation="3.5" flood-opacity=".55"/></filter>'+
+'<linearGradient id="gGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A6420"/><stop offset=".45" stop-color="#F6DC92"/><stop offset=".55" stop-color="#E2B85A"/><stop offset="1" stop-color="#9C7228"/></linearGradient>'+
+'<radialGradient id="gVig"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>'+
+'<filter id="shHand" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="4" dy="9" stdDeviation="5" flood-opacity=".6"/></filter>'+
+'<filter id="shRing" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-opacity=".65"/></filter>'+
+'<filter id="shCase" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="20" stdDeviation="18" flood-opacity=".75"/></filter>'+
+'</defs>'+
+'<g filter="url(#shCase)"><circle cx="380" cy="380" r="349" fill="none" class="bezel" stroke-width="14"/></g>'+
+'<circle cx="380" cy="380" r="342" class="plate"/>'+
+'<circle cx="380" cy="380" r="342" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2"/>'+
+'<g class="sh"><g id="barrel"><path d="'+G.barrelFloor+'" class="brassD"/><path d="'+G.spiral+'" class="spring" stroke-width="2"/><path d="'+G.barrel+'" class="brass part"/></g>'+
+  '<g transform="translate('+f(B.x)+' '+f(B.y)+')"><path d="'+G.ratchet+'" class="steel part"/><path d="'+G.click+'" class="steel part"/></g></g>'+
+'<g class="sh">'+g('cp',G.cp,'steel part')+g('w1',G.w1,'brass part')+g('p2',G.p2,'steel part')+g('w2',G.w2,'brass part')+g('p3',G.p3,'steel part')+g('w3',G.w3,'brass part')+'</g>'+
+'<g class="sh">'+g('esc',G.esc,'steel part')+g('p4',G.p4,'steel part')+'<g id="lever"><path d="'+lever+'" class="steel part"/><path d="'+pallets+'" class="ruby part"/></g></g>'+
+'<g class="sh"><path id="hs" d="'+G.hair+'" class="spring" stroke-width=".9"/><g id="bal"><path d="'+bal+'" class="copper part"/><path d="'+screws+'" class="steel part"/></g></g>'+
+'<g class="sh">'+g('cannon',G.cannon,'steel part')+g('mw',G.mw,'verd part')+g('hw',G.hw,'verd part')+g('mp',G.mp,'steel part')+'</g>'+
+'<circle cx="380" cy="380" r="272" fill="url(#gVig)" pointer-events="none"/>'+
+'<g font-family="Cormorant Garamond, Georgia, serif" font-weight="600" font-size="20" fill="#E2B85A" text-anchor="middle" dominant-baseline="central" pointer-events="none">'+arabic+'</g>'+
+'<path d="'+jewels+'" class="ruby"/><path d="'+jewelHi+'" fill="#fff" class="hi"/>'+
+'<g filter="url(#shRing)">'+
+  '<path d="'+G.ring+'" class="ivory part"/>'+
+  '<circle cx="380" cy="380" r="273.5" fill="none" stroke="#000" class="bev" stroke-width="3"/>'+
+  '<path id="selBand" d="" fill="#B8323C"/>'+
+  '<path transform="translate(380 380)" d="'+ticks+'" fill="#1F1C17"/>'+
+  '<g font-family="Noto Serif KR, serif" font-weight="700" fill="#1F1C17" text-anchor="middle" dominant-baseline="central">'+nums+'</g>'+
+  '<circle cx="380" cy="545" r="78" fill="none" stroke="#ECE4D1" stroke-width="1.6"/>'+
+  '<path transform="translate(380 545)" d="'+sub+'" fill="#ECE4D1"/>'+
+'</g>'+
+'<g filter="url(#shHand)" stroke="#4A3510" stroke-width="1">'+
+  '<path id="hh" d="'+G.hourHand+'" class="gold"/><path id="mh" d="'+G.minHand+'" class="gold"/><path id="sh2" d="'+G.secHand+'" fill="#E0533D"/>'+
+  '<circle cx="380" cy="380" r="8" class="gold"/><circle cx="380" cy="380" r="2.8" class="ruby" stroke="none"/><circle cx="380" cy="545" r="2.6" class="brass"/>'+
+'</g></svg>';
+
+var clock=document.getElementById('clock');clock.innerHTML=svg;
+var el={};['barrel','cp','w1','p2','w2','p3','w3','esc','p4','lever','hs','bal','cannon','mw','hw','mp','hh','mh','sh2'].forEach(function(id){el[id]=document.getElementById(id)});
+
+function T(n,p,a){n.setAttribute('transform','translate('+f(p.x)+' '+f(p.y)+') rotate('+(Math.round(((a%360)+360)%360*1000)/1000)+')')}
+function ease(t){var c1=1.2,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)}
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var hmEl=document.getElementById('hm'),ssEl=document.getElementById('ss'),apEl=document.getElementById('ap'),dateEl=document.getElementById('date');
+var lastSec=-1,lastHour=-1;
+function frame(){
+  var now=new Date();
+  var s=now.getHours()*3600+now.getMinutes()*60+now.getSeconds()+now.getMilliseconds()/1000;
+  var whole=Math.floor(s),fr=s-whole,k=fr<.16&&!reduce?ease(fr/.16):1,Ts=whole-1+k;
+  var th1=Ts*.1,th2=-8*th1,th3=-7.5*th2,th4=-6*th3,thb=-.15*th1,th5=-th1/3,thh=-.25*th5;
+  var bl=reduce?0:150*Math.sin(Math.PI*s),lv=reduce?0:7*Math.tanh(5*Math.sin(Math.PI*s));
+  T(el.barrel,B,thb+ph.barrel);
+  T(el.cp,C,th1);T(el.w1,C,th1);T(el.p2,A2,th2+ph.p2);T(el.w2,A2,th2);
+  T(el.p3,A3,th3+ph.p3);T(el.w3,A3,th3);T(el.p4,A4,th4+ph.p4);T(el.esc,A4,th4);
+  T(el.lever,L,lv);T(el.bal,Bal,bl);T(el.hs,Bal,bl*.12);
+  T(el.cannon,C,th1);T(el.mw,A5,th5+ph.mw);T(el.mp,A5,th5);T(el.hw,C,thh+ph.hw);
+  T(el.hh,C,thh);T(el.mh,C,th1);T(el.sh2,A3,th3);
+  if(whole!==lastSec){lastSec=whole;var h=now.getHours();
+    hmEl.textContent=pad(h%12||12)+':'+pad(now.getMinutes());ssEl.textContent=pad(now.getSeconds());apEl.textContent=h<12?'AM':'PM';
+    dateEl.textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+    var hi=(h%12||12)-1;if(hi!==lastHour){lastHour=hi;markNow(hi);if(follow)pick(hi,true)}}
+  requestAnimationFrame(frame);
+}
+
+// ---- finish
+var fFlat=document.getElementById('fFlat'),fDim=document.getElementById('fDim');
+function setFinish(dim){clock.classList.toggle('dim',dim);clock.classList.toggle('flat',!dim);
+  fFlat.setAttribute('aria-pressed',String(!dim));fDim.setAttribute('aria-pressed',String(dim));
+  try{localStorage.setItem('gw-finish',dim?'dim':'flat')}catch(e){}}
+fFlat.onclick=function(){setFinish(false)};fDim.onclick=function(){setFinish(true)};
+try{if(localStorage.getItem('gw-finish')==='dim')setFinish(true)}catch(e){}
+
+// ---- eras
+var erasBox=document.getElementById('eras'),card=document.getElementById('card'),selBand=document.getElementById('selBand');
+var cur=-1,follow=true,nowIdx=-1;
+ERAS.forEach(function(e,i){var b=document.createElement('button');b.type='button';b.className='era';b.setAttribute('aria-pressed','false');
+  b.setAttribute('aria-label',(i+1)+' o’clock, '+e.n+' 시: '+e.en);
+  b.innerHTML='<span class="n">'+e.n+'</span><span class="e">'+e.en+'</span>';
+  b.onclick=function(){pick(i,false)};e.btn=b;erasBox.appendChild(b)});
+[].forEach.call(clock.querySelectorAll('.num'),function(n){n.addEventListener('click',function(){pick(+n.getAttribute('data-i'),false)})});
+document.getElementById('nowBtn').onclick=function(){pick(nowIdx,true)};
+
+function markNow(i){nowIdx=i;ERAS.forEach(function(e,j){var d=e.btn.querySelector('.now');
+  if(j===i&&!d){d=document.createElement('i');d.className='now';d.setAttribute('aria-hidden','true');e.btn.appendChild(d)}
+  else if(j!==i&&d)d.remove()})}
+
+function pick(i,isNow){if(i<0)return;follow=isNow;cur=i;var e=ERAS[i];
+  ERAS.forEach(function(x,j){x.btn.setAttribute('aria-pressed',String(j===i));
+    document.getElementById('numt'+j).setAttribute('fill',j===i?'#FFF4E8':'#1F1C17')});
+  selBand.setAttribute('d',document.getElementById('band'+i).getAttribute('d'));
+  card.innerHTML='<p class="eye">'+(i+1)+' o’clock · '+e.n+' 시'+(i===nowIdx?' · the hour right now':'')+'</p>'+
+    '<h3>'+e.ko+'<small>'+e.en+'</small></h3><p class="dates">'+e.dates+'</p>'+
+    '<p class="body">'+e.body+'</p><ul>'+e.pts.map(function(p){return '<li>'+p+'</li>'}).join('')+'</ul>'+
+    '<div class="nav"><button type="button" id="prevE"'+(i===0?' disabled':'')+'>← Earlier</button><button type="button" id="nextE"'+(i===11?' disabled':'')+'>Later →</button></div>';
+  document.getElementById('prevE').onclick=function(){pick(i-1,false)};
+  document.getElementById('nextE').onclick=function(){pick(i+1,false)};
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
