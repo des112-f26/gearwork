@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101214">
+<meta name="description" content="Gearwork: a mobile clock that reads Korean history in its hours. DES 112 final project documentation.">
+<title>Gearwork Documentation</title>
+<link rel="icon" type="image/png" href="app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+KR:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#101214; --bg2:#0B0C0E; --panel:#181B1E; --panel2:#1E2226; --line:#262B2F;
+  --ink:#EDE6D6; --body:#C9C4B8; --mute:#9EA4A8;
+  --gold:#D2A54E; --gold2:#E2B85A; --red:#E86A55; --seal:#B8323C; --ivory:#ECE4D1; --verd:#5C9A90;
+  --max:1120px; --gut:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 'Space Grotesk',system-ui,sans-serif;overflow-x:hidden}
+img,svg,iframe{max-width:100%;display:block}
+a{color:var(--gold2)}
+a:hover{color:var(--ink)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
+@media (min-width:700px){:root{--gut:32px}}
+.ko{font-family:'Noto Serif KR',serif;word-break:keep-all}
+.ko{white-space:nowrap}.era .n .ko,h2 .ko,.ex .nm.ko,.type .x.ko{white-space:normal}
+.mono{font-family:'JetBrains Mono',monospace}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(16,18,20,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--gold)}
+.brand b{font:600 24px/1 'Cormorant Garamond',Georgia,serif}
+.brand svg{width:22px;height:22px}
+.top nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{flex:none;padding:8px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap}
+.top nav a:hover{color:var(--ink);background:var(--panel)}
+@media (max-width:640px){.top nav{display:none}}
+
+/* hero */
+.hero{position:relative;padding:56px 0 64px;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:-20% -10% auto auto;width:720px;height:720px;border-radius:50%;
+  background:radial-gradient(circle,rgba(210,165,78,.14),transparent 62%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;gap:40px;align-items:center}
+@media (min-width:900px){.hero .wrap{grid-template-columns:1.15fr .85fr}.hero{padding:88px 0 96px}}
+.kicker{margin:0 0 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.kicker .ko{letter-spacing:.06em;text-transform:none;color:#C9A55E}
+h1.word{margin:0;font:600 clamp(64px,15vw,128px)/.9 'Cormorant Garamond',Georgia,serif;color:var(--gold);letter-spacing:-.01em}
+.lede{margin:22px 0 0;max-width:34ch;font-size:clamp(19px,2.6vw,23px);line-height:1.45;color:var(--ink)}
+.lede em{font-style:normal;color:var(--gold2)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:0;list-style:none}
+.meta li{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:13px;color:var(--mute)}
+.meta li b{color:var(--ink);font-weight:500}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1A1406}
+.btn.gold:hover{background:var(--gold2);color:#1A1406}
+.btn:hover{border-color:var(--gold)}
+
+/* phone frame */
+.phone{position:relative;width:min(320px,82vw);margin:0 auto;aspect-ratio:390/844;border-radius:44px;padding:10px;
+  background:linear-gradient(145deg,#3A3F44,#15181B 40%,#2B3034);box-shadow:0 40px 80px -20px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.08)}
+.phone .screen{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--bg)}
+.phone iframe{position:absolute;top:0;left:0;width:390px;height:844px;border:0;transform-origin:0 0}
+.phone img{width:100%;height:100%;object-fit:cover}
+.phone-cap{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+
+/* sections */
+section.s{padding:72px 0;border-top:1px solid var(--line)}
+@media (min-width:900px){section.s{padding:104px 0}}
+.shead{display:grid;gap:10px;margin-bottom:40px;max-width:760px}
+.num{font:500 12px/1 'JetBrains Mono',monospace;color:var(--gold);letter-spacing:.08em}
+h2{margin:0;font:600 clamp(36px,6vw,56px)/1.02 'Cormorant Garamond',Georgia,serif;color:var(--ink)}
+h2 .ko{font-size:.62em;font-weight:500;color:var(--gold);margin-left:.25em;vertical-align:.12em}
+.shead p{margin:6px 0 0;font-size:18px;color:var(--body);max-width:62ch}
+h3{margin:0 0 8px;font:500 19px/1.3 'Space Grotesk',sans-serif;color:var(--ink)}
+p{color:var(--body)}
+.prose p{margin:0 0 16px;max-width:66ch}
+
+.cols{display:grid;gap:20px}
+@media (min-width:760px){.cols.c2{grid-template-columns:1fr 1fr}.cols.c3{grid-template-columns:repeat(3,1fr)}}
+.card{padding:22px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.card p{margin:0;font-size:15px;line-height:1.6}
+.card .tag{display:inline-block;margin-bottom:12px;font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+
+/* concept pull */
+.pull{margin:44px 0 0;padding:28px;border-radius:18px;border:1px solid #3A2F1A;background:linear-gradient(135deg,#1C1A15,#141619)}
+.pull p{margin:0;font:500 clamp(22px,3.4vw,30px)/1.35 'Cormorant Garamond',Georgia,serif;color:var(--ink)}
+.pull p .ko{font-size:.82em;color:var(--gold2)}
+
+/* era table */
+.eras{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.era{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.era .h{grid-row:span 2;min-width:58px;font:700 22px/1.1 'Noto Serif KR',serif;color:var(--ink)}
+.era .h small{display:block;margin-top:4px;font:500 11px/1 'JetBrains Mono',monospace;color:var(--mute)}
+.era .n{font-weight:500;color:var(--ink);font-size:15px;line-height:1.3}
+.era .n .ko{display:block;font-size:13px;color:#C9A55E;font-weight:500}
+.era .d{font:400 12px/1.3 'JetBrains Mono',monospace;color:var(--gold)}
+.era.now{border-color:var(--seal);background:#211618}
+
+/* process timeline */
+.steps{list-style:none;margin:0;padding:0;position:relative;display:grid;gap:18px}
+.steps::before{content:'';position:absolute;left:19px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--gold),var(--line))}
+.steps li{position:relative;display:grid;grid-template-columns:40px 1fr;gap:16px}
+.steps .dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--gold);font:500 13px 'JetBrains Mono',monospace;color:var(--gold);z-index:1}
+.steps .body{padding:2px 0 8px}
+.steps .body p{margin:0;max-width:66ch;font-size:15.5px}
+.steps .cut{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:6px;background:#2A1A1C;color:#E9C9C6;font:500 11px/1.6 'JetBrains Mono',monospace;vertical-align:2px}
+.steps .keep{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:6px;background:#17251F;color:#A8D6CC;font:500 11px/1.6 'JetBrains Mono',monospace;vertical-align:2px}
+
+/* finishes compare */
+.shots{display:grid;gap:28px;margin-top:44px}
+@media (min-width:760px){.shots{grid-template-columns:1fr 1fr}}
+.shot figure{margin:0}
+.shot figcaption{margin-top:14px;text-align:center}
+.shot figcaption b{display:block;color:var(--ink);font-weight:500}
+.shot figcaption span{font-size:14px;color:var(--mute)}
+
+/* palette + type */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+@media (min-width:900px){.swatches{grid-template-columns:repeat(8,1fr)}}
+.sw{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.sw i{display:block;height:64px}
+.sw div{padding:10px 12px;font-size:13px;line-height:1.35}
+.sw div b{display:block;font-weight:500;color:var(--ink)}
+.sw div span{font:400 12px 'JetBrains Mono',monospace;color:var(--mute)}
+.types{display:grid;gap:10px;margin-top:20px}
+.type{display:grid;gap:6px;padding:18px 20px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+@media (min-width:760px){.type{grid-template-columns:220px 1fr;align-items:center}}
+.type .l{font:400 12px/1.4 'JetBrains Mono',monospace;color:var(--mute)}
+.type .x{font-size:26px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
+
+/* explorations */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.ex{position:relative;padding:20px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.ex.pick{border-color:var(--gold);background:linear-gradient(160deg,#211D14,var(--panel) 60%)}
+.ex .badge{position:absolute;top:14px;right:14px;padding:3px 8px;border-radius:6px;background:var(--gold);color:#1A1406;font:500 10.5px/1.4 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.ex .nm{font-size:30px;line-height:1.1;color:var(--ink)}
+.ex p{margin:0;font-size:14.5px;line-height:1.55}
+.ex .why{font-size:13px;color:var(--mute)}
+.mark{display:grid;place-items:center;min-height:150px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);padding:16px;text-align:center}
+.icons{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:759px){.icons .ex{padding:12px}.icons .mark{min-height:120px}.icons .ico{width:88px;height:88px;border-radius:20px}.icons h3{font-size:16px}.icons .badge{top:8px;right:8px}}
+.final .badge{padding:3px 8px;border-radius:6px;background:var(--gold);color:#1A1406;font:500 10.5px/1.4 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+@media (min-width:760px){.icons{grid-template-columns:repeat(5,1fr)}}
+@media (min-width:760px) and (max-width:1000px){.icons{grid-template-columns:repeat(3,1fr)}}
+.ico{width:120px;height:120px;border-radius:27px;overflow:hidden;box-shadow:0 14px 30px -10px rgba(0,0,0,.8)}
+.final{display:grid;gap:28px;align-items:center;padding:28px;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(160deg,#211D14,var(--panel) 60%)}
+@media (min-width:760px){.final{grid-template-columns:auto 1fr;gap:40px;padding:36px}}
+.final p{margin:0;max-width:56ch}
+.final-art{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px}
+.ico-lg{width:180px;height:180px;border-radius:40px;box-shadow:0 24px 50px -14px rgba(0,0,0,.85)}
+.home{display:flex;gap:14px;padding:16px;border-radius:22px;background:linear-gradient(160deg,#2B3440,#151A20)}
+.home span{display:grid;justify-items:center;gap:6px}
+.home i,.home img{width:56px;height:56px;border-radius:13px;display:block}
+.home small{font-size:11px;color:#E6E9EC}
+.sheet{margin:28px 0 0}
+.sheet img{width:100%;border-radius:14px;border:1px solid var(--line)}
+.sheet figcaption{margin-top:10px;font-size:13px;color:var(--mute);text-align:center}
+
+/* media slots */
+.slot{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:18px;border:1.5px dashed #3A4045;background:
+  repeating-linear-gradient(45deg,transparent 0 14px,rgba(255,255,255,.018) 14px 28px),var(--panel);text-align:center;padding:24px}
+.slot .in{display:grid;gap:10px;justify-items:center}
+.slot .play{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--gold);color:var(--gold)}
+.slot p{margin:0;color:var(--mute);font-size:14px}
+.slot b{color:var(--ink);font-weight:500;font-size:17px}
+.video{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000}
+.video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.arena{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding:24px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.arena h3{margin:0 0 4px}
+.arena p{margin:0;font-size:15px}
+
+/* reflection list */
+.ref{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ref li{padding:18px 20px;border-radius:12px;background:var(--panel);border-left:3px solid var(--gold)}
+.ref li b{color:var(--ink);font-weight:500}
+
+
+/* research: placeholders */
+.todo{display:inline;padding:1px 6px;border-radius:5px;border:1px dashed #8A6D2E;background:rgba(210,165,78,.08);color:#E8CF98;font-style:normal}
+.phnote{display:flex;gap:12px;align-items:flex-start;margin:0 0 28px;padding:14px 16px;border-radius:12px;border:1.5px dashed #8A6D2E;background:rgba(210,165,78,.06);font-size:14px;color:#E8CF98;max-width:760px}
+.phnote b{color:var(--gold2)}
+/* audience */
+.persona{display:grid;gap:20px}
+@media (min-width:760px){.persona{grid-template-columns:1.1fr .9fr}}
+.persona .card h3{font-size:22px}
+.needs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.needs li{padding-left:22px;position:relative;font-size:15px;color:var(--body)}
+.needs li::before{content:'';position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+/* interviews */
+.ivs{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.iv{display:flex;flex-direction:column;gap:10px}
+.iv .who{font-size:13px;color:var(--mute);margin:0}
+.iv blockquote{margin:4px 0;padding:0 0 0 14px;border-left:2px solid var(--gold);font:500 20px/1.35 'Cormorant Garamond',Georgia,serif;color:var(--ink)}
+.iv .learn{font-size:14.5px}
+.iv .learn b{color:var(--gold2);font-weight:500}
+.synth{margin-top:20px;padding:22px;border-radius:16px;background:linear-gradient(135deg,#1C1A15,#141619);border:1px solid #3A2F1A}
+.synth h3{color:var(--gold2)}
+.synth ol{margin:8px 0 0;padding-left:20px;color:var(--body)}
+.synth li{margin:6px 0}
+/* cultural time */
+.cts{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.ct dl{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;margin:12px 0 0;font-size:14.5px}
+.ct dt{font:500 11px/1.9 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ct dd{margin:0;color:var(--body)}
+/* sketches */
+.sks{display:grid;gap:14px}
+@media (min-width:900px){.sks{grid-template-columns:1fr 1fr}}
+.sk{display:grid;grid-template-columns:44px 1fr;gap:16px}
+.sk .no{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--gold);font:500 14px 'JetBrains Mono',monospace;color:var(--gold)}
+.sk p{font-size:15px}
+.sk .out{display:inline-block;margin-top:10px;padding:2px 8px;border-radius:6px;font:500 11px/1.6 'JetBrains Mono',monospace}
+.out.in{background:#17251F;color:#A8D6CC}.out.no{background:#2A1A1C;color:#E9C9C6}
+/* prompting */
+.prompts{display:grid;gap:14px}
+.pr{display:grid;gap:12px;padding:20px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+@media (min-width:900px){.pr{grid-template-columns:110px 1fr 1fr;align-items:start}}
+.pr .v{font:500 13px/1.4 'JetBrains Mono',monospace;color:var(--gold)}
+.pr .v small{display:block;color:var(--mute);font-size:11px;margin-top:4px}
+.pr pre{margin:0;white-space:pre-wrap;padding:14px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);font:400 13px/1.55 'JetBrains Mono',monospace;color:var(--body)}
+.pr .chg{font-size:14.5px;color:var(--body);margin:0}
+.pr .chg b{display:block;color:var(--ink);font-weight:500;margin-bottom:4px}
+.lbl{display:block;margin-bottom:6px;font:500 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+/* trace */
+.trace{display:grid;gap:10px}
+.tr{display:grid;gap:10px;padding:18px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+@media (min-width:900px){.tr{grid-template-columns:1fr 40px 1.2fr 1.5fr;align-items:center;gap:18px}.trace .hd{display:grid}}
+.trace .hd{display:none;grid-template-columns:1fr 40px 1.2fr 1.5fr;gap:18px;padding:0 20px;font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tr .ch{font-weight:500;color:var(--ink);font-size:16px}
+.tr .ar{color:var(--gold);font-size:20px;text-align:center}
+@media (max-width:899px){.tr .ar{display:none}}
+.tr .src{font-size:14px;color:var(--gold2)}
+.tr .src::before{content:'From research · ';color:var(--mute);font:500 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.06em}
+@media (min-width:900px){.tr .src::before{content:none}}
+.tr .why{font-size:14.5px;color:var(--body);margin:0}
+
+/* DRAFT marks: dotted underline = written for John, check it. Delete the next line to hide them. */
+.draft{text-decoration:underline dotted rgba(210,165,78,.55);text-underline-offset:4px}
+.board{margin:0 0 24px}
+.board img{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff}
+.board figcaption{margin-top:10px;font-size:13px;color:var(--mute);text-align:center}
+.sk2{display:grid;gap:16px;align-content:start}
+@media (min-width:560px){.sk2{grid-template-columns:150px 1fr}}
+.sk2 img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.sk2 .said{font:500 19px/1.4 'Cormorant Garamond',Georgia,serif;color:var(--ink);margin:0 0 12px}
+@media (min-width:560px){.sk2 img{aspect-ratio:1}}
+.sk2 .out{margin:4px 6px 0 0}
+@media (min-width:900px){.sk2.wide{grid-column:1/-1}}
+.said-ico{display:grid;place-items:center;width:100%;aspect-ratio:1;max-width:150px;border-radius:12px;background:var(--bg2);border:1px solid var(--gold);color:var(--gold);font-size:40px}
+@media (max-width:559px){.said-ico{display:none}}
+
+.idrow{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+.hero-ico{width:64px;height:64px;border-radius:15px;box-shadow:0 10px 24px -8px rgba(0,0,0,.8)}
+h1.word .wm{height:clamp(58px,13vw,112px);width:auto;max-width:100%}
+.appgrid{display:grid;gap:24px;align-items:start}
+@media (min-width:860px){.appgrid{grid-template-columns:minmax(0,360px) 1fr;gap:40px}}
+.rec{margin:0}
+.rec video{width:100%;max-width:360px;margin:0 auto;display:block;aspect-ratio:9/16;object-fit:cover;border-radius:28px;border:1px solid var(--line);background:#000}
+.rec figcaption{margin-top:10px;text-align:center;font-size:13px;color:var(--mute)}
+.trycard{padding:24px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.trycard p{margin:0 0 16px;max-width:46ch}
+.qr{width:200px;height:200px;padding:10px;border-radius:14px;background:#fff}
+.dl{margin-top:18px!important;font-size:14px}
+#reflection .ref li,#credits .ref li{background:var(--panel2);font-size:14.5px}
+#reflection .card .ref{margin-top:4px}
+
+footer{padding:48px 0 64px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+footer b{font:600 26px/1 'Cormorant Garamond',Georgia,serif;color:var(--gold)}
+
+/* turning gear motif */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+.spin{animation:spin 30s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
+.spinr{animation:spinr 22.5s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
+@media (prefers-reduced-motion:reduce){.spin,.spinr{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Gearwork, back to top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.3 1h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L1 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 7a5 5 0 100 10 5 5 0 000-10z"/></svg>
+      <b>Gearwork</b>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#concept">Question</a>
+      <a href="#audience">Audience</a>
+      <a href="#interviews">Interviews</a>
+      <a href="#cultural">Cultural time</a>
+      <a href="#sketches">Sketches</a>
+      <a href="#prompting">Prompting</a>
+      <a href="#trace">Research → design</a>
+      <a href="#eras">Eras</a>
+      <a href="#process">Process</a>
+      <a href="#system">Visual system</a>
+      <a href="#name">Name</a>
+      <a href="#wordmark">Wordmark</a>
+      <a href="#icon">Icon</a>
+      <a href="#video">The app</a>
+      <a href="#reflection">Reflection</a>
+      <a href="#credits">Credits</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="idrow"><img class="hero-ico" src="assets/gearwork-icon-1024.png" alt="Gearwork app icon: a gold 시 inside a brass gear" width="72" height="72"><p class="kicker" style="margin:0">DES 112 · Cultural Time App · <span class="ko">한국사 시계</span></p></div>
+      <h1 class="word"><img class="wm" src="assets/gearwork-wordmark.svg" alt="Gearwork" width="1028" height="204"></h1>
+      <p class="lede">A mobile clock where every hour is an era of <em>Korean history</em>, told by a brass movement you can watch turn.</p>
+      <ul class="meta">
+        <li><b>John Sung</b></li>
+        <li>UC Davis · Fall 2026</li>
+        <li>Mobile web app · 390 × 844</li>
+        <li>HTML, CSS, SVG, JavaScript</li>
+      </ul>
+      <div class="cta">
+        <a class="btn gold" href="https://des112-f26.github.io/gearwork/app/">Open the live demo</a>
+        <a class="btn" href="https://github.com/des112-f26/gearwork">GitHub repo</a>
+        <a class="btn" href="#video">Watch it work</a>
+      </div>
+    </div>
+    <div>
+      <div class="phone" id="phone">
+        <div class="screen">
+          <iframe id="appFrame" src="app/index.html" title="Gearwork, running live" loading="lazy"></iframe>
+        </div>
+      </div>
+      <p class="phone-cap">Running live. Tap an era to read its history.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONCEPT ============ -->
+<section class="s" id="concept">
+  <div class="wrap">
+    <div class="shead">
+      <span class="num">01 · The question</span>
+      <h2>How does a culture hold time?</h2>
+      <p>How do people and cultures understand and engage with time? My angle: a clock can carry a culture’s memory, and time can’t last forever. So in Gearwork every hour of the day is an era of Korean history, built for Korean-American students who know the language better than the history.</p>
+    </div>
+    <div class="cols c3">
+      <div class="card">
+        <span class="tag">Language</span>
+        <h3>Korean hour words</h3>
+        <p>In Korean, hours are counted with native numbers: <span class="ko">한 시, 두 시, 세 시</span>, all the way to <span class="ko">열두 시</span>. Minutes use Sino-Korean numbers instead. The dial is ringed with these native hour words, so reading the clock is itself a small lesson.</p>
+      </div>
+      <div class="card">
+        <span class="tag">History</span>
+        <h3>Twelve hours, twelve eras</h3>
+        <p>Each hour is assigned one period of Korean history, in order. As the day turns, the clock walks forward through about 4,000 years, and the era for the current hour is always marked.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Craft</span>
+        <h3>A movement you can see</h3>
+        <p>Korea has its own clockmaking story. In 1434, Jang Yeong-sil built <span class="ko">자격루</span>, a water clock that struck the hours by itself. Gearwork keeps the machine visible: a working gear train turns behind the hands.</p>
+      </div>
+    </div>
+    <div class="pull">
+      <p>It is <span class="ko">열한 시</span>, and the clock is in the Korean War. An hour later it reaches <span class="ko">열두 시</span> and modern Korea. Telling the time becomes telling a story.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ AUDIENCE ============ -->
+<!-- DRAFT: text wrapped in class="draft" was written for you from your board and the app. Check it, then delete the .draft CSS line to hide the dotted underlines. -->
+<section class="s" id="audience">
+  <div class="wrap">
+    <div class="shead"><span class="num">02 · Who it is for</span><h2>Designed for the in-between generation</h2><p class="draft">Gearwork is for people who grew up near Korean culture but not inside its history: they hear the language at home, but the dates and dynasties never stuck.</p></div>
+    <div class="persona">
+      <div class="card">
+        <span class="tag">Primary audience</span>
+        <h3 class="draft">Korean-American students, 18 to 25</h3>
+        <p class="draft">They can count to twelve in Korean and say <span class="ko">한 시</span>, but could not put Goryeo and Joseon in order. They check the time on their phones all day, and they want a way back into their heritage that doesn’t feel like homework.</p>
+        <ul class="needs">
+          <li>Short moments of learning, not long reading</li>
+          <li>Korean they partly know, with a way to check the meaning</li>
+          <li>Something beautiful enough to keep on the Home Screen</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">Secondary audience</span>
+        <h3>Anyone who likes old clocks</h3>
+        <p class="draft">People with no Korean background who are drawn in by the mechanism. The Arabic numerals and English era names keep the clock readable for them, and the Korean words and wall clock case become something new to notice.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INTERVIEWS ============ -->
+<section class="s" id="interviews">
+  <div class="wrap">
+    <div class="shead"><span class="num">03 · Research · User interviews</span><h2>Five conversations about time</h2><p>I interviewed five people from different cultural backgrounds about how they tell time, what time feels like to them, and where their sense of time comes from.</p></div>
+    <!-- DRAFT: interviewees are real (from John); themes and "what I learned" lines are drafts. Change them to match what each person actually said. Ages are guesses. -->
+    <div class="ivs">
+      <article class="card iv">
+        <span class="tag">Interview 1</span>
+        <h3>Grandmother</h3>
+        <p class="who">Korean · grew up in Korea</p>
+        <p class="draft" style="color:var(--gold2);font-weight:500">Time is the people before you</p>
+        <p class="learn draft"><b>What I learned</b><br>She talks about time through family: her parents, the war years, and the wall clock in her house growing up. History isn’t something in a book for her, it’s what she lived. That made me want the clock to hold history, and to look like the clocks she remembers.</p>
+      </article>
+      <article class="card iv">
+        <span class="tag">Interview 2</span>
+        <h3>Sister</h3>
+        <p class="who">Korean-American · college age</p>
+        <p class="draft" style="color:var(--gold2);font-weight:500">Counting in another language</p>
+        <p class="learn draft"><b>What I learned</b><br>She says the hour in Korean without thinking, <span class="ko">한 시, 두 시</span>, but checks the time on her phone and couldn’t name the dynasties in order. She is exactly who I designed for.</p>
+      </article>
+      <article class="card iv">
+        <span class="tag">Interview 3</span>
+        <h3>Roommate #1 (Mexican)</h3>
+        <p class="who">Mexican · college age</p>
+        <p class="draft" style="color:var(--gold2);font-weight:500">The past comes back</p>
+        <p class="learn draft"><b>What I learned</b><br>He talked about Día de los Muertos, when families remember the people they’ve lost and believe they return once a year. Time moves on and people get older, but memory brings the past back around.</p>
+      </article>
+      <article class="card iv">
+        <span class="tag">Interview 4</span>
+        <h3>Roommate #2 (Indian)</h3>
+        <p class="who">Indian · college age</p>
+        <p class="draft" style="color:var(--gold2);font-weight:500">Time moves in cycles</p>
+        <p class="learn draft"><b>What I learned</b><br>He described time as cycles and long ages rather than a straight line, from festivals that return every year to the idea of great eras that rise and end. That pushed me to think of history as eras on a dial.</p>
+      </article>
+      <article class="card iv">
+        <span class="tag">Interview 5</span>
+        <h3>Roommate #3 (Chinese)</h3>
+        <p class="who">Chinese · college age</p>
+        <p class="draft" style="color:var(--gold2);font-weight:500">Twelve parts of the day</p>
+        <p class="learn draft"><b>What I learned</b><br>He explained the old Chinese way of splitting the day into twelve two-hour periods, each named after a zodiac animal, which Korea used too. A day already split into twelve made twelve eras feel natural.</p>
+      </article>
+    </div>
+    <div class="synth">
+      <h3>What the interviews had in common</h3>
+      <ol class="draft">
+        <li>Time is tied to family, memory and history, not just the hour.</li>
+        <li>Many cultures see time in cycles and eras, often split into twelve.</li>
+        <li>Everyone checks the time on a phone, so the phone is the clock.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CULTURAL TIME ============ -->
+<section class="s" id="cultural">
+  <div class="wrap">
+    <div class="shead"><span class="num">04 · Research · Cultural time</span><h2>Five ways cultures hold time</h2><p>From the interviews and my Are.na board, I looked at five examples of how a culture represents, tells, understands and engages with time.</p></div>
+    <!-- DRAFT: these five examples come from your Are.na board plus the Korean research behind the app. Swap any that differ from your class examples. -->
+    <div class="cts">
+      <article class="card ct">
+        <span class="tag">Example 1 · Czech</span>
+        <h3>Prague’s astronomical clock</h3>
+        <dl>
+          <dt>Represents</dt><dd>Sun, moon and zodiac on layered rings, more like a map of the sky than a clock</dd>
+          <dt>Tells</dt><dd>Several kinds of time at once, including Old Czech hours that start at sunset</dd>
+          <dt>Understands</dt><dd>Time as the movement of the heavens, which repeats in cycles</dd>
+          <dt>Engages</dt><dd>Crowds still gather every hour to watch its figures move, 600 years later</dd>
+        </dl>
+      </article>
+      <article class="card ct">
+        <span class="tag">Example 2 · Surrealism</span>
+        <h3>Dalí’s melting clocks</h3>
+        <dl>
+          <dt>Represents</dt><dd>Soft pocket watches draped over a dry landscape in <i>The Persistence of Memory</i>, 1931</dd>
+          <dt>Tells</dt><dd>Nothing exact: the clocks have stopped being reliable</dd>
+          <dt>Understands</dt><dd>Time as personal and stretchy, felt in memory and dreams</dd>
+          <dt>Engages</dt><dd>Through art that makes you question whether clock time is real</dd>
+        </dl>
+      </article>
+      <article class="card ct">
+        <span class="tag">Example 3 · Europe</span>
+        <h3>The pendulum clock</h3>
+        <dl>
+          <dt>Represents</dt><dd>A swinging weight you can see, inside a tall case</dd>
+          <dt>Tells</dt><dd>Precise minutes, after Christiaan Huygens made the first pendulum clock in 1656</dd>
+          <dt>Understands</dt><dd>Time as steady, even beats that everyone can share</dd>
+          <dt>Engages</dt><dd>A clock as furniture: the center of the home, wound by hand</dd>
+        </dl>
+      </article>
+      <article class="card ct">
+        <span class="tag">Example 4 · Korea</span>
+        <h3><span class="ko">자격루</span>, the self-striking water clock</h3>
+        <dl>
+          <dt>Represents</dt><dd>Water, rising floats and wooden figures, built by Jang Yeong-sil in 1434</dd>
+          <dt>Tells</dt><dd>Twelve double-hours, each named for an animal of the zodiac, announced by bell, drum and gong</dd>
+          <dt>Understands</dt><dd>Keeping time as the king’s duty to give the country one shared rhythm</dd>
+          <dt>Engages</dt><dd>The city of Hanyang opened and closed its gates by its signal</dd>
+        </dl>
+      </article>
+      <article class="card ct">
+        <span class="tag">Example 5 · Korea today</span>
+        <h3>Two ways of counting</h3>
+        <dl>
+          <dt>Represents</dt><dd>A Korean wall clock: wooden case, pendulum, often the center of the living room</dd>
+          <dt>Tells</dt><dd>Hours in native Korean (<span class="ko">한 시, 두 시</span>) but minutes in Sino-Korean (<span class="ko">십 분</span>)</dd>
+          <dt>Understands</dt><dd>The lunar calendar still sets holidays like Seollal and Chuseok</dd>
+          <dt>Engages</dt><dd>Family gathers at those holidays to remember ancestors</dd>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SKETCHES ============ -->
+<section class="s" id="sketches">
+  <div class="wrap">
+    <div class="shead"><span class="num">05 · Research · Are.na sketches</span><h2>Sketching with images and words</h2><p>After the Are.na workshop I gathered four images and wrote out how my research could become an interface. These are my own notes from the board.</p></div>
+    <figure class="board">
+      <img src="assets/research/arena-board.jpg" alt="My Are.na sketch board: an astronomical clock, Dalí’s melting clock, a modern pendulum clock, exposed clock gears, and my written notes" loading="lazy">
+      <figcaption>The full board, with my notes.</figcaption>
+    </figure>
+    <div class="sks">
+      <article class="card sk2">
+        <img src="assets/research/astronomical-clock.jpg" alt="Prague astronomical clock, a gold and blue dial with many rings" loading="lazy">
+        <div>
+          <span class="tag">Sketch 1 · Narrative</span>
+          <p class="said">“My narrative for this project is to sort of show more of the history of the clocks and to show how time can’t last forever.”</p>
+          <span class="out in">Kept: each hour is an era of history</span>
+        </div>
+      </article>
+      <article class="card sk2">
+        <img src="assets/research/melting-clock.jpg" alt="Dalí-style melting pocket watch draped over a branch" loading="lazy">
+        <div>
+          <span class="tag">Sketch 2 · Visual relationships</span>
+          <p class="said">“I wanted to represent either a mechanical clock or a melting clock, which I sort of like the mechanical as I find it interesting to see everything working together to keep the clock moving.”</p>
+          <span class="out in">Kept: mechanical</span> <span class="out no">Dropped: melting</span>
+        </div>
+      </article>
+      <article class="card sk2">
+        <img src="assets/research/exposed-gears.jpg" alt="Exposed clock gears with numbered dials and red hands" loading="lazy">
+        <div>
+          <span class="tag">Sketch 3 · Gears in motion</span>
+          <p class="said">“Showing gears move on the clock, possibly like a gear, and have the clock inside and show it rotating as time moves.”</p>
+          <span class="out in">Kept: visible gear train behind the dial</span>
+        </div>
+      </article>
+      <article class="card sk2">
+        <img src="assets/research/modern-pendulum.jpg" alt="Modern pendulum floor clock in a bright room" loading="lazy">
+        <div>
+          <span class="tag">Sketch 4 · Pendulum</span>
+          <p class="said">“Or showing a pendulum like the image above that can act either like an actual clock or like a loading animation.”</p>
+          <span class="out in">Kept: swinging brass pendulum</span>
+        </div>
+      </article>
+      <article class="card sk2 wide">
+        <div class="said-ico" aria-hidden="true">✎</div>
+        <div>
+          <span class="tag">Sketch 5 · Change and the UI</span>
+          <p class="said">“I wanted to show how everything will start to change and get older, and how nothing lasts forever. For the UI I wanted to show the function inside the clock, where the design will have visible gears with clock hands and details of the parts inside. I wanted it to feel sort of on the modern side but keep that same vintage feel, kind of like showing its age of old clocks mixed in with the new modern clocks today.”</p>
+          <span class="out in">Kept: modern screen, vintage brass and a Korean wall clock case</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROMPTING ============ -->
+<section class="s" id="prompting">
+  <div class="wrap">
+    <div class="shead"><span class="num">06 · Research · Prompting</span><h2>Designing by writing</h2><p>I built the app by iterating on a written prompt, round after round, until I ran out of credits. Each version changed what I asked for, and the prompt became a design document.</p></div>
+    <!-- DRAFT: prompt excerpts are paraphrased from how the app changed. Paste your real prompt lines over them if you have them. -->
+    <div class="prompts">
+      <article class="pr">
+        <span class="v">v1<small>First prompt</small></span>
+        <div><span class="lbl">Prompt (paraphrased)</span><pre class="draft">Make a mobile clock app where you can see the gears turning inside, like an old mechanical clock. Vintage brass, but modern.</pre></div>
+        <p class="chg"><b>A clock with a working gear train.</b>The gears turned and the hands kept real time, but it was a clock about machinery, with nothing cultural in it yet.</p>
+      </article>
+      <article class="pr">
+        <span class="v">v2<small>Adding the research</small></span>
+        <div><span class="lbl">Prompt (paraphrased)</span><pre class="draft">Add my interviews and a panel that explains how the mechanism works. Give it a flat look and a 3D brass look.</pre></div>
+        <p class="chg"><b>Interviews and a mechanism panel, two finishes.</b>Too many panels competed with the dial. The research was shown, but not used.</p>
+      </article>
+      <article class="pr">
+        <span class="v">v3<small>The Korean lens</small></span>
+        <div><span class="lbl">Prompt (paraphrased)</span><pre class="draft">Remove the interviews and the mechanism panel. Put the Korean hour words on the dial and make each hour a period of Korean history, with buttons that explain each era.</pre></div>
+        <p class="chg"><b>Hours become eras.</b>The idea clicked: reading the time became reading history, and “time can’t last forever” became something you could see.</p>
+      </article>
+      <article class="pr">
+        <span class="v">v4<small>Legibility</small></span>
+        <div><span class="lbl">Prompt (paraphrased)</span><pre class="draft">Add the numbers 1 to 12 in gold, make the hands bigger and gold, add shadows so it has depth. Show the hour and era in Korean at the top.</pre></div>
+        <p class="chg"><b>Readable for everyone.</b>People who don’t read Korean can still tell the time, and the top line reads like <span class="ko">열한 시 · 한국전쟁</span>.</p>
+      </article>
+      <article class="pr">
+        <span class="v">v5<small>Korean wall clock</small></span>
+        <div><span class="lbl">Prompt (paraphrased)</span><pre class="draft">Put the clock inside a traditional Korean wall clock with a hanok roof, dancheong colors, black lacquer and a swinging pendulum.</pre></div>
+        <p class="chg"><b>The pendulum from my sketch.</b>The case ties the vintage feel to Korea, and the pendulum I sketched on Are.na finally swings. Then I ran out of credits.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESEARCH TO DESIGN ============ -->
+<section class="s" id="trace">
+  <div class="wrap">
+    <div class="shead"><span class="num">07 · Research to design</span><h2>Every choice has a source</h2><p>Each key decision in the final app traces back to something I learned in the interviews, the cultural time examples, my Are.na sketches or the prompting.</p></div>
+    <div class="trace">
+      <div class="hd"><span>In the app</span><span></span><span>Traced to</span><span>Why</span></div>
+      <div class="tr"><span class="ch">Each hour is one era of Korean history</span><span class="ar" aria-hidden="true">←</span><span class="src">Sketch 1 · Interviews 1, 3 and 4</span><p class="why">My narrative was the history of clocks and that time can’t last forever. Walking through 4,000 years in 12 hours shows everything changing and getting older.</p></div>
+      <div class="tr"><span class="ch">Visible, turning gear train</span><span class="ar" aria-hidden="true">←</span><span class="src">Sketches 2 and 3 · Interview 1</span><p class="why">I chose the mechanical clock over the melting one because I like seeing everything work together to keep the clock moving.</p></div>
+      <div class="tr"><span class="ch">Swinging brass pendulum</span><span class="ar" aria-hidden="true">←</span><span class="src">Sketch 4 · Example 3</span><p class="why">The pendulum works as a real clock part and as a calm, always-moving animation, the way I imagined on Are.na.</p></div>
+      <div class="tr"><span class="ch">Korean wall clock case: roof, dancheong, lacquer</span><span class="ar" aria-hidden="true">←</span><span class="src">Sketch 5 · Example 5</span><p class="why">I wanted modern but with a vintage feel, the age of old clocks mixed with new ones. The Korean wall clock gives that vintage feel a cultural home.</p></div>
+      <div class="tr"><span class="ch">Korean hour words <span class="ko">한</span> to <span class="ko">열두</span> on the dial</span><span class="ar" aria-hidden="true">←</span><span class="src">Example 5 · Interview 2</span><p class="why">Korean counts hours with native numbers, so just reading the dial teaches something about the culture.</p></div>
+      <div class="tr"><span class="ch">Layered dial: Korean ring, gold numerals, era marker</span><span class="ar" aria-hidden="true">←</span><span class="src">Example 1 · Interview 5</span><p class="why">Like Prague’s astronomical clock, one face tells more than one kind of time: the hour and the era together.</p></div>
+      <div class="tr"><span class="ch">Short era cards, Earlier and Later buttons</span><span class="ar" aria-hidden="true">←</span><span class="src">Example 4 · Interview 2</span><p class="why"><span class="ko">자격루</span> gave a whole city one shared rhythm. The cards give each hour a short story you can read in a glance.</p></div>
+      <div class="tr"><span class="ch">Mobile web app at iPhone size</span><span class="ar" aria-hidden="true">←</span><span class="src">Interview 2</span><p class="why">The phone is where people already check the time, and the app can sit on the Home Screen.</p></div>
+      <div class="tr"><span class="ch">Melting clock and info panels left out</span><span class="ar" aria-hidden="true">←</span><span class="src">Sketch 2 · Prompt v2 to v3</span><p class="why">The melting clock lost the sense of parts working together, and extra panels pulled attention from the dial.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ERAS ============ -->
+<section class="s" id="eras">
+  <div class="wrap">
+    <div class="shead">
+      <span class="num">08 · Content</span>
+      <h2>The twelve eras <span class="ko">열두 시대</span></h2>
+      <p>One o’clock is the oldest era and twelve o’clock is today. Tapping an era button, or its word on the dial, opens a short history card with dates and key moments.</p>
+    </div>
+    <div class="eras" id="eraList"></div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="s" id="process">
+  <div class="wrap">
+    <div class="shead">
+      <span class="num">09 · Design process</span>
+      <h2>From mechanism to meaning</h2>
+      <p>The app started as a clock about gears and became a clock about history. Each round cut something that was competing with the dial.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="dot">1</span><div class="body"><h3>Research: how Korea tells time</h3><p>I looked at how hours are spoken in Korean, at <span class="ko">자격루</span> and other historic timekeepers, and at the major periods of Korean history. The split between native hour words and Sino-Korean minutes became the starting point. The full research is in sections 02 to 07 above.</p></div></li>
+      <li><span class="dot">2</span><div class="body"><h3>A working movement</h3><p>I built the clock face in SVG with a real gear train: a mainspring barrel, wheels, an escapement and a balance wheel. Every gear meshes with its neighbor at its pitch circle, and the hands are driven by the same rotation values, so the motion is mechanically consistent.</p></div></li>
+      <li><span class="dot">3</span><div class="body"><h3>Designed for the phone first</h3><p>The app is sized exactly for an iPhone screen, 390 × 844, and can be added to the Home Screen so it opens full screen like a native app.</p></div></li>
+      <li><span class="dot">4</span><div class="body"><h3>Two finishes <span class="keep">kept</span></h3><p>A <b>Flat</b> finish with solid colors and a <b>Dimensional</b> finish with brass, steel, verdigris and copper gradients. A toggle in the header switches between them, and the app remembers the choice.</p></div></li>
+      <li><span class="dot">5</span><div class="body"><h3>Cutting what competed <span class="cut">cut</span></h3><p>Early versions had an interviews section and a panel that explained the mechanism. They pulled attention away from the clock, so I removed both and gave the space to the Korean history content.</p></div></li>
+      <li><span class="dot">6</span><div class="body"><h3>The Korean history lens</h3><p>I replaced the plain dial with the Korean hour words <span class="ko">한</span> to <span class="ko">열두</span> and assigned an era to each hour. Era buttons and history cards were added below the clock, with Earlier and Later buttons to move through time.</p></div></li>
+      <li><span class="dot">7</span><div class="body"><h3>Refining the details</h3><p>Small Arabic numerals 1 to 12 in gold inside the ring for quick reading, larger gold hands, and drop shadows to lift the ring and hands off the movement. The generic top label was replaced with a live Korean line, such as <span class="ko">열한 시 · 한국전쟁</span>, that names the current hour and its era.</p></div></li>
+    </ol>
+
+    <div class="shots" aria-label="The two finishes">
+      <div class="shot"><figure><div class="phone"><div class="screen"><img src="assets/gearwork-flat.jpg" alt="Gearwork in the Flat finish: the Korean wall clock case with solid colors" loading="lazy"></div></div><figcaption><b>Flat finish</b><span>Solid fills, quiet and graphic</span></figcaption></figure></div>
+      <div class="shot"><figure><div class="phone"><div class="screen"><img src="assets/gearwork-dimensional.jpg" alt="Gearwork in the Dimensional finish: lacquer, mother-of-pearl and brass with light and shadow" loading="lazy"></div></div><figcaption><b>Dimensional finish</b><span>Brass, steel and copper with light and shadow</span></figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VISUAL SYSTEM ============ -->
+<section class="s" id="system">
+  <div class="wrap">
+    <div class="shead">
+      <span class="num">10 · Visual system</span>
+      <h2>Vintage brass, modern screen</h2>
+      <p>A dark, quiet interface lets the metal and the ivory dial carry the warmth. The red seal color is borrowed from Korean name stamps and marks the selected era. The dial sits in a case modeled on a traditional Korean wall clock: a giwa tile roof, a dancheong band in green, red and blue, black lacquer with mother-of-pearl (najeon) plum blossoms, brass jangseok fittings, a ttisal lattice window over hanji paper, a swinging brass pendulum and a red maedeup tassel.</p>
+    </div>
+    <div class="swatches">
+      <div class="sw"><i style="background:#101214"></i><div><b>Night</b><span>#101214</span></div></div>
+      <div class="sw"><i style="background:#181B1E"></i><div><b>Panel</b><span>#181B1E</span></div></div>
+      <div class="sw"><i style="background:#D2A54E"></i><div><b>Brass gold</b><span>#D2A54E</span></div></div>
+      <div class="sw"><i style="background:#ECE4D1"></i><div><b>Ivory dial</b><span>#ECE4D1</span></div></div>
+      <div class="sw"><i style="background:#B8323C"></i><div><b>Seal red</b><span>#B8323C</span></div></div>
+      <div class="sw"><i style="background:#E86A55"></i><div><b>Second hand</b><span>#E86A55</span></div></div>
+      <div class="sw"><i style="background:#5C9A90"></i><div><b>Verdigris</b><span>#5C9A90</span></div></div>
+      <div class="sw"><i style="background:#EDE6D6"></i><div><b>Ink</b><span>#EDE6D6</span></div></div>
+    </div>
+    <div class="types">
+      <div class="type"><span class="l">Cormorant Garamond 600<br>Wordmark, dial numerals</span><span class="x serif" style="color:var(--gold);font-size:34px">Gearwork 1 2 3</span></div>
+      <div class="type"><span class="l">Noto Serif KR 700<br>Hour words, era names</span><span class="x ko">한 두 세 네 · 고려 조선</span></div>
+      <div class="type"><span class="l">Space Grotesk<br>Interface and body text</span><span class="x">Twelve hours, twelve eras</span></div>
+      <div class="type"><span class="l">JetBrains Mono<br>Time readout, dates</span><span class="x mono">11:18<span style="color:var(--red)"> 13</span> PM</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NAME ============ -->
+<section class="s" id="name">
+  <div class="wrap">
+    <div class="shead">
+      <span class="num">11 · Name explorations</span>
+      <h2>Finding the name</h2>
+      <p>I wanted a name that worked in English, pointed at the machine, and left room for the Korean content to be the discovery.</p>
+    </div>
+    <div class="grid">
+      <div class="ex pick"><span class="badge">Chosen</span><span class="nm serif" style="color:var(--gold)">Gearwork</span><p>Plain, physical and easy to say. It names the visible movement and suggests history as something built piece by piece.</p></div>
+      <div class="ex"><span class="nm ko">열두 시</span><p>“Twelve o’clock.” Strong in Korean, but hard to read or search for non-Korean speakers.</p></div>
+      <div class="ex"><span class="nm serif">Twelve Eras</span><p>Explains the idea right away, but sounds like a textbook and drops the clockwork.</p></div>
+      <div class="ex"><span class="nm serif">Jagyeong</span><p>After <span class="ko">자격루</span>, Jang Yeong-sil’s self-striking water clock. A good story, but it needs an explanation first.</p></div>
+      <div class="ex"><span class="nm serif">Hanyang Hours</span><p>Hanyang was Joseon’s name for Seoul. Too tied to one city and one dynasty.</p></div>
+      <div class="ex"><span class="nm serif">Brass &amp; Hangul</span><p>Captures both halves of the look, but reads like a shop name more than an app.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WORDMARK ============ -->
+<section class="s" id="wordmark">
+  <div class="wrap">
+    <div class="shead">
+      <span class="num">12 · Wordmark explorations</span>
+      <h2>Setting the word</h2>
+      <p>I tried the name in each typeface of the system, and in Korean, before settling on a gold serif that matches the numerals on the dial.</p>
+    </div>
+    <div class="grid">
+      <div class="ex pick"><span class="badge">Chosen</span><div class="mark"><span class="serif" style="font-weight:600;font-size:48px;line-height:1;color:var(--gold)">Gearwork</span></div><p>Cormorant Garamond in brass gold. Feels like an engraved watch dial and pairs with the gold numerals.</p></div>
+      <div class="ex"><div class="mark"><span style="font:700 22px/1 'Space Grotesk',sans-serif;letter-spacing:.24em;color:var(--ink);padding-left:.24em">GEARWORK</span></div><p>Tracked grotesk capitals. Clean and modern, but cold next to the brass.</p></div>
+      <div class="ex"><div class="mark"><span class="mono" style="font-size:30px;color:var(--ivory)">gear<span style="color:var(--red)">:</span>work</span></div><p>Monospace with a red colon, like a digital readout. Clever, but it fights the analog clock.</p></div>
+      <div class="ex"><div class="mark"><span><span class="serif" style="display:block;font-weight:600;font-size:40px;line-height:1;color:var(--gold)">Gearwork</span><span class="ko" style="display:block;margin-top:8px;font-size:14px;letter-spacing:.3em;color:#C9A55E;padding-left:.3em">기 어 워 크</span></span></div><p>Lockup with a Korean transliteration underneath. Used as a secondary mark.</p></div>
+      <div class="ex"><div class="mark"><span class="serif" style="font-weight:600;font-size:40px;line-height:1;color:var(--gold);white-space:nowrap">Gear<span style="display:inline-block;width:.62em;height:.62em;vertical-align:-.02em;margin:0 .02em"><svg viewBox="0 0 24 24" class="spin" aria-hidden="true"><path fill="currentColor" d="M10.3 1h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L1 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 7a5 5 0 100 10 5 5 0 000-10z"/></svg></span>work</span></div><p>A turning gear in place of the second o. Fun as an animation, but too busy at small sizes.</p></div>
+      <div class="ex"><div class="mark"><span class="ko" style="font-weight:700;font-size:38px;color:var(--ivory)">기어워크</span></div><p>Korean-only wordmark. Beautiful, but the English name is the one people search for.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ICON ============ -->
+<section class="s" id="icon">
+  <div class="wrap">
+    <div class="shead">
+      <span class="num">13 · Icon explorations</span>
+      <h2>A mark for the Home Screen</h2>
+      <p>The icon sits on an iPhone Home Screen at 180 × 180 pixels, so each option uses one bold shape on a solid charcoal background, with square corners that iOS rounds itself. I explored four directions to replace the placeholder.</p>
+    </div>
+
+    <div class="final">
+      <div class="final-art">
+        <img class="ico-lg" src="app/apple-touch-icon.png" alt="Final Gearwork icon: a gold Korean letter 시 inside a brass gear on charcoal" width="180" height="180">
+        <div class="home" aria-hidden="true">
+          <span><i style="background:#3C6CA3"></i><small>Photos</small></span>
+          <span><img src="app/apple-touch-icon.png" alt=""><small>Gearwork</small></span>
+          <span><i style="background:#5C9A90"></i><small>Maps</small></span>
+        </div>
+      </div>
+      <div>
+        <span class="badge" style="position:static;display:inline-block">Final icon</span>
+        <h3 style="margin-top:12px;font-size:24px">시 in a brass gear</h3>
+        <p><span class="ko">시</span> means “o’clock,” the word that follows every hour on the dial: <span class="ko">한 시, 두 시, 열두 시</span>. Setting it inside a brass gear joins the two halves of the app, the Korean language and the visible movement, in one shape that still reads clearly at Home Screen size.</p>
+      </div>
+    </div>
+
+    <div class="grid icons" style="margin-top:20px">
+      <div class="ex"><div class="mark"><img class="ico" src="assets/icons/placeholder-old.png" alt="Placeholder icon: a gold clock outline on black" width="120" height="120"></div><h3>Placeholder</h3><p class="why">The starting point. Clear, but it could be any clock app.</p></div>
+      <div class="ex"><div class="mark"><img class="ico" src="assets/icons/option-gear.png" alt="Brass gear with clock hands inside" width="120" height="120"></div><h3>Gear clock</h3><p class="why">A brass gear with clock hands. Names the machine, but says nothing about Korea.</p></div>
+      <div class="ex pick"><span class="badge">Chosen</span><div class="mark"><img class="ico" src="assets/icons/option-si.png" alt="Gold 시 inside a brass gear" width="120" height="120"></div><h3>시 gear</h3><p class="why">The Korean word for “o’clock” inside the gear. Machine and language in one mark.</p></div>
+      <div class="ex"><div class="mark"><img class="ico" src="assets/icons/option-g.png" alt="Gold serif G with a red dot inside a faint gear" width="120" height="120"></div><h3>Brass G</h3><p class="why">The wordmark’s G with a seal-red dot. Elegant, but the faint gear disappears when small.</p></div>
+      <div class="ex"><div class="mark"><img class="ico" src="assets/icons/option-dial.png" alt="Ivory dial ring with a red era segment, gears and gold hands" width="120" height="120"></div><h3>Era dial</h3><p class="why">A tiny version of the app’s face. Closest to the app, but too much detail at 180 pixels.</p></div>
+    </div>
+
+    <figure class="sheet">
+      <img src="assets/icons/icon-options-sheet.jpg" alt="The four icon options side by side: gear clock, 시 gear, brass G, era dial" loading="lazy">
+      <figcaption>The four options compared at the same size.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ VIDEO ============ -->
+<section class="s" id="video">
+  <div class="wrap">
+    <div class="shead">
+      <span class="num">14 · The app</span>
+      <h2>Gearwork in use</h2>
+      <p>One complete flow on an iPhone-sized screen: reading the hour, opening eras, stepping Earlier and Later, coming back to now, and switching between the Flat and Dimensional finishes.</p>
+    </div>
+    <div class="appgrid">
+      <!-- VIDEO: this is the app screen recording. To also embed your presentation video, add e.g.
+           <div class="video"><iframe src="https://www.youtube.com/embed/VIDEO_ID" title="Gearwork presentation" allowfullscreen></iframe></div> -->
+      <figure class="rec"><video src="assets/gearwork-demo.mp4" controls playsinline muted loop preload="metadata" poster="assets/gearwork-dimensional.jpg"></video><figcaption>Screen recording of the live app</figcaption></figure>
+      <div class="trycard">
+        <h3>Try it yourself</h3>
+        <p>Scan with your phone camera to open the demo, then tap Share and Add to Home Screen to keep it like an app.</p>
+        <img class="qr" src="assets/qr-demo.svg" alt="QR code that opens the Gearwork demo" width="200" height="200">
+        <div class="cta" style="margin-top:18px">
+          <a class="btn gold" href="https://des112-f26.github.io/gearwork/app/">Open the live demo</a>
+          <a class="btn" href="https://github.com/des112-f26/gearwork">GitHub repo</a>
+        </div>
+        <p class="dl">Identity files: <a href="assets/gearwork-icon-1024.png" download>App icon, 1024 × 1024 PNG</a> · <a href="assets/gearwork-wordmark.svg" download>Wordmark SVG</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARE.NA + REFLECTION ============ -->
+<section class="s" id="reflection">
+  <div class="wrap">
+    <div class="shead">
+      <span class="num">15 · Reflection</span>
+      <h2>What worked, what didn’t, what’s next</h2>
+    </div>
+    <div class="cols c3">
+      <div class="card"><span class="tag">What worked</span>
+        <ul class="ref">
+          <li><b>Hours as eras.</b> People get the idea in a few seconds: the time and the history are the same thing.</li>
+          <li><b>Mechanical over melting.</b> The visible gears and pendulum make people look closer, and then they find the history.</li>
+          <li><b>Language as content.</b> The Korean hour words teach something without adding more text.</li>
+        </ul></div>
+      <div class="card"><span class="tag">What didn’t</span>
+        <ul class="ref draft">
+          <li><b>Too many panels at first.</b> Version 2 showed my interviews and the mechanism inside the app, and it buried the clock. I cut them.</li>
+          <li><b>History is compressed.</b> Some eras cover centuries in a few lines, and one era per hour means the spacing isn’t even.</li>
+          <li><b>Credits ran out.</b> I stopped iterating when the credits did, before adding sound or a native app.</li>
+        </ul></div>
+      <div class="card"><span class="tag">What’s next</span>
+        <ul class="ref draft">
+          <li><b>Sound.</b> A chime on the hour, like the bell, drum and gong of <span class="ko">자격루</span>.</li>
+          <li><b>Hear the Korean.</b> Tap an hour word to hear it spoken.</li>
+          <li><b>TestFlight.</b> A native iPhone build with a widget for the Home Screen.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CREDITS ============ -->
+<section class="s" id="credits">
+  <div class="wrap">
+    <div class="shead">
+      <span class="num">16 · AI and credits</span>
+      <h2>How I made it</h2>
+    </div>
+    <div class="cols c2">
+      <div class="card"><span class="tag">How I used AI</span>
+        <p class="draft">I designed by writing: I described the app in prompts to Claude, read what came back, and rewrote the prompt each round, about five versions until I ran out of credits. Claude wrote the HTML, CSS, SVG and JavaScript for the app and this site, and helped draft the history text and the wording on this page. The concept, the Korean history lens, the research, the sketches and every design decision were mine, and I checked the history facts and the Korean myself.</p>
+      </div>
+      <div class="card"><span class="tag">Credits</span>
+        <p><b style="color:var(--ink);font-weight:500">Design and research:</b> John Sung, DES 112, UC Davis, Fall 2026.<br>
+        <b style="color:var(--ink);font-weight:500">Type:</b> Cormorant Garamond, Noto Serif KR, Space Grotesk and JetBrains Mono, from Google Fonts (SIL Open Font License).<br>
+        <b style="color:var(--ink);font-weight:500">Images:</b> Are.na board images belong to their original photographers and artists, including Salvador Dalí’s <i>The Persistence of Memory</i> (1931).<br>
+        <b style="color:var(--ink);font-weight:500">Built with:</b> HTML, CSS, SVG and JavaScript, written with Claude, hosted on GitHub Pages.</p>
+      </div>
+    </div>
+    <!-- ARE.NA: put your channel address in the href below -->
+    <div class="arena" style="margin-top:20px">
+      <div><h3>Links</h3><p>The full Are.na board, the code, and the live demo.</p></div>
+      <div class="cta" style="margin:0">
+        <a class="btn gold" id="arenaLink" href="#" aria-disabled="true">Are.na board</a>
+        <a class="btn" href="https://github.com/des112-f26/gearwork">GitHub repo</a>
+        <a class="btn" href="https://des112-f26.github.io/gearwork/app/">Live demo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>Gearwork</b>
+    <span>John Sung · DES 112, UC Davis · Fall 2026</span>
+    <span><a href="https://des112-f26.github.io/gearwork/app/">Live demo</a> · <a href="https://github.com/des112-f26/gearwork">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+// Era list, mirrors the app's data
+var ERAS=[
+ ['한','1','고조선','Gojoseon','c. 2333 BCE – 108 BCE'],
+ ['두','2','삼국','Three Kingdoms','57 BCE – 668'],
+ ['세','3','통일신라 · 발해','Unified Silla & Balhae','668 – 935'],
+ ['네','4','고려','Goryeo','918 – 1392'],
+ ['다섯','5','조선 초기','Early Joseon','1392 – 1592'],
+ ['여섯','6','임진왜란','Imjin War','1592 – 1598'],
+ ['일곱','7','조선 후기','Late Joseon','1600s – 1800s'],
+ ['여덟','8','대한제국','Korean Empire','1897 – 1910'],
+ ['아홉','9','일제강점기','Japanese Colonial Rule','1910 – 1945'],
+ ['열','10','광복 · 분단','Liberation & Division','1945 – 1950'],
+ ['열한','11','한국전쟁','Korean War','1950 – 1953'],
+ ['열두','12','현대 한국','Modern Korea','1953 – today']];
+var nowI=(new Date().getHours()%12||12)-1;
+document.getElementById('eraList').innerHTML=ERAS.map(function(e,i){
+  return '<div class="era'+(i===nowI?' now':'')+'"><span class="h">'+e[0]+'<small>'+e[1]+' o’clock</small></span>'+
+    '<span class="n"><span class="ko">'+e[2]+'</span>'+e[3]+'</span><span class="d">'+e[4]+(i===nowI?' · now':'')+'</span></div>'}).join('');
+
+// Scale the live app (390 x 844) to fit its phone frame
+var frame=document.getElementById('appFrame');
+function fit(){var s=frame.parentNode.clientWidth/390;frame.style.transform='scale('+s+')'}
+fit();window.addEventListener('resize',fit);
+if(window.ResizeObserver)new ResizeObserver(fit).observe(frame.parentNode);
+</script>
+</body>
+</html>
